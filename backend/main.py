@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
+from pypinyin import lazy_pinyin, Style
+from snownlp import SnowNLP
 
 app = FastAPI()
 
@@ -35,10 +37,12 @@ def get_profile():
 
 @app.post("/api/analyze")
 def analyze(req: AnalyzeRequest):
+    text = req.text
+    score = round(SnowNLP(text).sentiments, 2)
     return {
         "text": req.text,
         "score": 0.5,
         "label": "偏平静",
-        "pinyin": "（模块 6 再说）",
+        "pinyin": " ".join(lazy_pinyin(text, style=Style.TONE)),,
     }
 
